@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ** DATABASE TABLES ** //
+
+model User {
+  id                          String         @id @default(uuid()) @db.Uuid
+  email                       String? 
+  password                    String
+  phone                       String
+  balance                     Float          @default(0)
+  passwordResetToken          String?
+  passwordResetTokenExpires   DateTime?
+  emailVerified               Boolean  @default(false)
+  emailVerificationToken      String?
+  emailVerificationTokenExpires DateTime?
+  isAdmin                     Boolean  @default(false)
+  subscription                String?
+  subscriptionActivatedDate   DateTime?
+  bikes                       Bike[]
+  transactions                Transaction[]
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+}
+
+
+model Bike {
+  id            String   @id @default(uuid()) @db.Uuid
+  bikeId        String   @unique
+  currentUser   User?    @relation(fields: [currentUserId], references: [id])
+  currentUserId String?  @db.Uuid
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Pricing {
+  id                 String   @id @default(uuid()) @db.Uuid
+  pricePerRide       Float    @default(0)
+  threeMonthsSubPrice Float   @default(0)
+  sixMonthsSubPrice  Float    @default(0)
+  oneYearSubPrice    Float    @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Station {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  latitude  Float
+  longitude Float
+  qrValues  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([latitude, longitude], map: "latitude_longitude_unique")
+}
+
+model Transaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  type      String
+  amount    Float
+  date      DateTime @default(now())
+  departure String?
+  arrival   String?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String   @db.Uuid
+}
+
+
